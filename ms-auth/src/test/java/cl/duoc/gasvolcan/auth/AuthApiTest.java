@@ -150,11 +150,58 @@ class AuthApiTest {
 	void swaggerPublicaLasRutasYElEsquemaBearer() throws Exception {
 		JsonNode documentacion = enviar("GET", "/v3/api-docs", null, null, 200);
 		assertTrue(documentacion.path("paths").has(BASE + "/login"));
+		assertTrue(documentacion.path("paths").has(BASE + "/registro"));
 		assertTrue(documentacion.path("paths").has(BASE + "/usuarios/{id}/estado"));
 		assertEquals("bearer", documentacion.path("components").path("securitySchemes")
 				.path("bearerAuth").path("scheme").asString());
 	}
 
+	@Test
+	void registraClientePublicoConRolClienteYPasswordProtegida() throws Exception {
+		String correo = "nuevo.cliente@example.test";
+		JsonNode creado = enviar("POST", BASE + "/registro", null,
+				Map.of("nombre", "Nuevo Cliente", "correo", correo, "password", PASSWORD), 201);
+
+		assertEquals("Nuevo Cliente", creado.path("nombre").asString());
+		assertEquals(correo, creado.path("correo").asString());
+		assertEquals("CLIENTE", creado.path("rol").asString());
+		assertTrue(creado.path("activo").asBoolean());
+		assertTrue(creado.path("id").asLong() > 0);
+		assertFalse(creado.has("password"));
+
+		String admin = token(login(ADMIN, PASSWORD));
+		JsonNode detalle = enviar("GET", BASE + "/usuarios/" + creado.path("id").asLong(), admin, null, 200);
+		assertEquals("CLIENTE", detalle.path("rol").asString());
+		assertEquals(correo, detalle.path("correo").asString());
+		assertFalse(detalle.has("password"));
+
+		JsonNode login = login(correo, PASSWORD);
+		assertEquals("CLIENTE", login.path("rol").asString());
+	}
+
+	@Test
+	void registroPublicoRechazaDuplicadosInvalidosYNoEscalaRol() throws Exception {
+		String correo = "duplicado@example.test";
+		enviar("POST", BASE + "/registro", null,
+				Map.of("nombre", "Cliente Uno", "correo", correo, "password", PASSWORD), 201);
+		enviar("POST", BASE + "/registro", null,
+				Map.of("nombre", "Cliente Dos", "correo", correo, "password", PASSWORD), 409);
+
+		JsonNode invalidos = enviar("POST", BASE + "/registro", null,
+				Map.of("nombre", " ", "correo", "invalido", "password", "corta"), 400);
+		assertTrue(invalidos.path("campos").has("nombre"));
+		assertTrue(invalidos.path("campos").has("correo"));
+		assertTrue(invalidos.path("campos").has("password"));
+
+		enviar("POST", BASE + "/registro", null,
+				Map.of("nombre", "Intruso", "correo", "intruso@example.test", "password", PASSWORD, "rol", "ADMIN"), 400);
+
+		String admin = token(login(ADMIN, PASSWORD));
+		JsonNode usuarios = enviar("GET", BASE + "/usuarios", admin, null, 200);
+		assertFalse(usuarios.toString().contains("intruso@example.test"));
+
+		enviar("GET", BASE + "/usuarios", null, null, 401);
+	}
 	private JsonNode login(String correo, String password) throws Exception {
 		return enviar("POST", BASE + "/login", null, Map.of("correo", correo, "password", password), 200);
 	}

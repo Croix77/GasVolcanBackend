@@ -2,6 +2,7 @@ package cl.duoc.gasvolcan.auth.service;
 
 import cl.duoc.gasvolcan.auth.dto.CrearUsuarioSolicitud;
 import cl.duoc.gasvolcan.auth.dto.EditarUsuarioSolicitud;
+import cl.duoc.gasvolcan.auth.dto.RegistroClienteSolicitud;
 import cl.duoc.gasvolcan.auth.dto.UsuarioRespuesta;
 import cl.duoc.gasvolcan.auth.model.Rol;
 import cl.duoc.gasvolcan.auth.model.Usuario;
@@ -42,15 +43,24 @@ public class UsuarioService {
 
 	@Transactional
 	public UsuarioRespuesta crear(CrearUsuarioSolicitud solicitud) {
-		String correo = solicitud.correo().strip().toLowerCase(Locale.ROOT);
+		return crear(solicitud.nombre(), solicitud.correo(), solicitud.rol(), solicitud.password());
+	}
+
+	@Transactional
+	public UsuarioRespuesta registrarCliente(RegistroClienteSolicitud solicitud) {
+		return crear(solicitud.nombre(), solicitud.correo(), Rol.CLIENTE, solicitud.password());
+	}
+
+	private UsuarioRespuesta crear(String nombre, String correoSolicitud, Rol rol, String password) {
+		String correo = correoSolicitud.strip().toLowerCase(Locale.ROOT);
 		if (usuarios.findByCorreoIgnoreCase(correo).isPresent()) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado.");
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya estǭ registrado.");
 		}
 		Usuario usuario = new Usuario();
-		usuario.setNombre(solicitud.nombre().strip());
+		usuario.setNombre(nombre.strip());
 		usuario.setCorreo(correo);
-		usuario.setRol(solicitud.rol().name());
-		usuario.setPassword(codificar(solicitud.password()));
+		usuario.setRol(rol.name());
+		usuario.setPassword(codificar(password));
 		return UsuarioRespuesta.desde(usuarios.save(usuario));
 	}
 
@@ -77,7 +87,7 @@ public class UsuarioService {
 	public UsuarioRespuesta cambiarEstado(Long id, boolean activo, String correoSesion) {
 		Usuario usuario = buscar(id);
 		if (!activo && usuario.getCorreo().equalsIgnoreCase(correoSesion)) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "Tu cuenta no puede desactivarse a sí misma.");
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Tu cuenta no puede desactivarse a s�� misma.");
 		}
 		if (usuario.isHabilitado() != activo) {
 			usuario.setHabilitado(activo);
@@ -93,7 +103,7 @@ public class UsuarioService {
 
 	private String codificar(String password) {
 		if (password.isBlank() || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña debe usar hasta 72 bytes y no puede estar vacía.");
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contrase��a debe usar hasta 72 bytes y no puede estar vac��a.");
 		}
 		return encoder.encode(password);
 	}

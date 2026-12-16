@@ -59,7 +59,7 @@ public class SecurityConfig {
 								errorJson(respuesta, 403, "No tienes permisos para esta operación.")))
 				.authorizeHttpRequests(auth -> {
 					auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-					auth.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll();
+					auth.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll();
 					if (swagger) {
 						auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll();
 					}

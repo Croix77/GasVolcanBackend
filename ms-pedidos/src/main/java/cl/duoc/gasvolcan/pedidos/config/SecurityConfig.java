@@ -49,8 +49,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/stock", "/api/v1/stock/*", "/api/v1/zonas")
-                                .hasAnyRole("ADMIN", "VENDEDOR", "CLIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/stock", "/api/v1/stock/*", "/api/v1/zonas").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/pedidos", "/api/v1/pedidos/*")
                                 .hasAnyRole("ADMIN", "VENDEDOR", "CLIENTE", "OPERADORA", "REPARTIDOR")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/stock/*").hasRole("ADMIN")

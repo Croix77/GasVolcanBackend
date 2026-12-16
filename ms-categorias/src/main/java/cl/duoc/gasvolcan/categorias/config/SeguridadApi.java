@@ -61,8 +61,7 @@ public class SeguridadApi {
                             boolean valida = valor != null && MessageDigest.isEqual(token, valor.getBytes(StandardCharsets.UTF_8));
                             return new AuthorizationDecision(valida);
                         })
-                        .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/*")
-                        .hasAnyRole("ADMIN", "VENDEDOR", "CLIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/categorias").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/categorias/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/categorias/*").hasRole("ADMIN")
