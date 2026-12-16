@@ -32,10 +32,12 @@ build/
 ### VS Code ###
 .vscode/
 
-# Configuración local y credenciales
+# ConfiguraciÃ³n local y credenciales
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 deploy/.local/
+deploy/credenciales.txt
+hs_err_pid*.log

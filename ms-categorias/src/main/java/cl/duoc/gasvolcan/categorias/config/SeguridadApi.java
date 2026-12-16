@@ -66,6 +66,10 @@ public class SeguridadApi {
                         .requestMatchers(HttpMethod.POST, "/api/v1/categorias").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/categorias/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/categorias/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/home/hero", "/api/v1/home/hero/imagen/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/home/hero/admin").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/home/hero").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/home/hero/*").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .build();
     }
@@ -81,6 +85,7 @@ public class SeguridadApi {
         cors.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/v1/categorias/**", cors);
+        source.registerCorsConfiguration("/api/v1/home/hero/**", cors);
         return source;
     }
 
